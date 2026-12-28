@@ -180,6 +180,28 @@
       </div>
     </section>
 
+    <!-- 2-1b. 勝率の推移グラフ -->
+    <section aria-label="勝率の推移" class="glass-card rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            勝率の推移
+          </h2>
+          <p id="chartCaption" class="mt-1 text-xs text-slate-500">試合を重ねたときの累積勝率です</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="chartScopeBtns" class="inline-flex rounded-xl bg-slate-900/80 border border-slate-700/80 p-1">
+            <button type="button" data-scope="all" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white shadow cursor-pointer">全体</button>
+            <button type="button" data-scope="first" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white cursor-pointer">先攻</button>
+            <button type="button" data-scope="second" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white cursor-pointer">後攻</button>
+          </div>
+          <span id="chartLatest" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 text-indigo-300">-</span>
+        </div>
+      </div>
+      <div id="winRateChart" class="relative w-full"></div>
+    </section>
+
     <!-- 2-2. 入力フォーム & 集計・履歴の2カラムレイアウト -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -443,6 +465,8 @@
     let selectedResult = '勝ち'; // フォームで選択中の勝ち/負け
     let editingId = null;        // 編集中のデータID（新規登録時は null）
     let modalCallback = null;    // 確認モーダルでOKを押した時の処理
+    let chartScope = 'all';      // 勝率グラフの対象（all / first / second）
+    let chartHit = null;         // グラフのヒット判定用（描画のたびに更新）
 
     // --- 2. データの保存・読み込み (localStorage) ---
     /**
@@ -572,9 +596,212 @@
     function renderAll() {
       updateDeckOptions();
       renderSummary();
+      renderWinRateChart();
       renderOppStats();
       renderDeckStats();
       renderHistory();
+    }
+
+    /**
+     * 試合を時系列（古い順）に並べる。
+     * 同じ日付の中では、配列の後ろにある記録を先に行われた試合とみなす。
+     */
+    function chronologicalMatches(list) {
+      return list
+        .map((m, idx) => ({ m, idx }))
+        .sort((a, b) => {
+          if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
+          return b.idx - a.idx;
+        })
+        .map(item => item.m);
+    }
+
+    /** 勝率グラフの切替ボタンの見た目を更新する */
+    function updateChartScopeButtons() {
+      const activeClass = {
+        all: 'bg-indigo-600 text-white shadow',
+        first: 'bg-amber-500 text-slate-950 shadow',
+        second: 'bg-sky-500 text-slate-950 shadow'
+      };
+      document.querySelectorAll('.chart-scope-btn').forEach(btn => {
+        const active = btn.dataset.scope === chartScope;
+        btn.className = 'chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition ' +
+          (active ? activeClass[chartScope] : 'text-slate-400 hover:text-white');
+      });
+    }
+
+    /**
+     * 累積勝率の折れ線グラフを描画する。
+     * 外部ライブラリは使わず、SVGで描く。
+     */
+    function renderWinRateChart() {
+      const container = document.getElementById('winRateChart');
+      const caption = document.getElementById('chartCaption');
+      const latestEl = document.getElementById('chartLatest');
+      updateChartScopeButtons();
+
+      const palette = {
+        all:    { stroke: '#818cf8', fill: '#6366f1', text: 'text-indigo-300', label: '全体' },
+        first:  { stroke: '#fbbf24', fill: '#f59e0b', text: 'text-amber-300',  label: '先攻' },
+        second: { stroke: '#38bdf8', fill: '#0ea5e9', text: 'text-sky-300',    label: '後攻' }
+      };
+      const color = palette[chartScope];
+
+      let list = chronologicalMatches(matches);
+      if (chartScope === 'first') list = list.filter(m => m.turn === '先攻');
+      if (chartScope === 'second') list = list.filter(m => m.turn === '後攻');
+
+      if (list.length === 0) {
+        chartHit = null;
+        latestEl.textContent = '-';
+        latestEl.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 text-slate-500';
+        caption.textContent = chartScope === 'all'
+          ? '試合を重ねたときの累積勝率です'
+          : `${color.label}の試合がまだありません`;
+        container.innerHTML = `
+          <div class="h-52 flex items-center justify-center border border-dashed border-slate-800 rounded-2xl">
+            <p class="text-sm text-slate-500">戦績を登録すると勝率の推移が表示されます</p>
+          </div>`;
+        return;
+      }
+
+      const points = [];
+      let wins = 0;
+      list.forEach((m, i) => {
+        if (m.result === '勝ち') wins++;
+        points.push({
+          n: i + 1,
+          rate: (wins / (i + 1)) * 100,
+          result: m.result,
+          date: m.date,
+          deck: m.deckName,
+          opp: m.oppClass,
+          turn: m.turn
+        });
+      });
+
+      const latest = points[points.length - 1];
+      latestEl.textContent = `${color.label} ${latest.rate.toFixed(1)}%`;
+      latestEl.className = `px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 ${color.text}`;
+      caption.textContent = `${color.label} ${points.length}戦の累積勝率（点にカーソルを合わせるとその試合の成績）`;
+
+      const W = 800;
+      const H = 250;
+      const pad = { l: 42, r: 16, t: 16, b: 32 };
+      const innerW = W - pad.l - pad.r;
+      const innerH = H - pad.t - pad.b;
+      const xAt = (idx) => pad.l + (points.length === 1 ? innerW / 2 : (idx / (points.length - 1)) * innerW);
+      const yAt = (rate) => pad.t + (1 - rate / 100) * innerH;
+
+      const lineD = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xAt(idx).toFixed(1)},${yAt(p.rate).toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L${xAt(points.length - 1).toFixed(1)},${(pad.t + innerH).toFixed(1)} L${xAt(0).toFixed(1)},${(pad.t + innerH).toFixed(1)} Z`;
+
+      const grid = [0, 25, 50, 75, 100].map(v => {
+        const yy = yAt(v);
+        const isMid = v === 50;
+        return `
+          <line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}"
+            stroke="${isMid ? '#6366f1' : '#1e293b'}" stroke-width="1" ${isMid ? 'stroke-dasharray="4 4" opacity="0.7"' : ''}></line>
+          <text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${v}</text>`;
+      }).join('');
+
+      const multiDay = new Set(points.map(p => p.date)).size > 1;
+      const labelIdx = [];
+      const labelCount = points.length <= 12 ? points.length : 6;
+      for (let k = 0; k < labelCount; k++) {
+        labelIdx.push(Math.round(k * (points.length - 1) / Math.max(1, labelCount - 1)));
+      }
+      const xLabels = [...new Set(labelIdx)].map(idx => {
+        const p = points[idx];
+        const text = multiDay ? p.date.slice(5).replace('-', '/') : `#${p.n}`;
+        return `<text x="${xAt(idx).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${text}</text>`;
+      }).join('');
+
+      const showDots = points.length <= 40;
+      const dots = showDots
+        ? points.map((p, idx) => {
+            const win = p.result === '勝ち';
+            return `<circle cx="${xAt(idx).toFixed(1)}" cy="${yAt(p.rate).toFixed(1)}" r="${points.length > 20 ? 2.4 : 3.2}"
+              fill="${win ? '#34d399' : '#fb7185'}" stroke="#0a0f1c" stroke-width="1"></circle>`;
+          }).join('')
+        : '';
+
+      container.innerHTML = `
+        <svg id="winRateSvg" viewBox="0 0 ${W} ${H}" class="w-full h-56 sm:h-64 select-none" role="img"
+          aria-label="${color.label}の累積勝率。${points.length}戦、直近 ${latest.rate.toFixed(1)}パーセント">
+          <defs>
+            <linearGradient id="winRateFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color.fill}" stop-opacity="0.35"></stop>
+              <stop offset="100%" stop-color="${color.fill}" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          ${grid}
+          <path d="${areaD}" fill="url(#winRateFill)"></path>
+          <path d="${lineD}" fill="none" stroke="${color.stroke}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"></path>
+          ${dots}
+          <circle id="chartHoverDot" cx="0" cy="0" r="5" fill="${color.stroke}" stroke="#0a0f1c" stroke-width="2" class="hidden"></circle>
+          <line id="chartHoverLine" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + innerH}" stroke="${color.stroke}" stroke-opacity="0.35" stroke-dasharray="3 3" class="hidden"></line>
+          ${xLabels}
+        </svg>
+        <div id="chartTooltip" class="hidden absolute z-10 pointer-events-none px-2.5 py-2 rounded-xl bg-slate-950/95 border border-slate-700 text-[11px] text-slate-200 shadow-xl"></div>`;
+
+      chartHit = {
+        points: points.map((p, idx) => ({ ...p, x: xAt(idx), y: yAt(p.rate) })),
+        W, H, pad
+      };
+
+      const svg = document.getElementById('winRateSvg');
+      svg.addEventListener('mousemove', onChartMove);
+      svg.addEventListener('mouseleave', hideChartTooltip);
+    }
+
+    /** グラフ上のカーソル位置に最も近い試合を探し、ツールチップを出す */
+    function onChartMove(e) {
+      if (!chartHit || chartHit.points.length === 0) return;
+      const svg = e.currentTarget;
+      const rect = svg.getBoundingClientRect();
+      const vbX = ((e.clientX - rect.left) / rect.width) * chartHit.W;
+
+      let nearest = chartHit.points[0];
+      let best = Math.abs(nearest.x - vbX);
+      for (const p of chartHit.points) {
+        const dist = Math.abs(p.x - vbX);
+        if (dist < best) {
+          best = dist;
+          nearest = p;
+        }
+      }
+
+      const dot = document.getElementById('chartHoverDot');
+      const guide = document.getElementById('chartHoverLine');
+      const tip = document.getElementById('chartTooltip');
+      dot.setAttribute('cx', nearest.x);
+      dot.setAttribute('cy', nearest.y);
+      dot.classList.remove('hidden');
+      guide.setAttribute('x1', nearest.x);
+      guide.setAttribute('x2', nearest.x);
+      guide.classList.remove('hidden');
+
+      const win = nearest.result === '勝ち';
+      tip.innerHTML = `
+        <p class="font-semibold text-white">#${nearest.n}　${escapeHtml(nearest.date)}　<span class="${win ? 'text-emerald-300' : 'text-rose-300'}">${escapeHtml(nearest.result)}</span></p>
+        <p class="mt-0.5 text-slate-400">${escapeHtml(nearest.turn)} / ${escapeHtml(nearest.deck)} vs ${escapeHtml(nearest.opp)}</p>
+        <p class="mt-1 font-bold text-indigo-300">この時点の勝率 ${nearest.rate.toFixed(1)}%</p>`;
+      tip.classList.remove('hidden');
+
+      const tipW = tip.offsetWidth || 180;
+      const localX = (nearest.x / chartHit.W) * rect.width;
+      let left = localX + 12;
+      if (left + tipW > rect.width - 8) left = localX - tipW - 12;
+      tip.style.left = `${Math.max(4, left)}px`;
+      tip.style.top = '8px';
+    }
+
+    function hideChartTooltip() {
+      ['chartHoverDot', 'chartHoverLine', 'chartTooltip'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
     }
 
     /** デッキ名の入力補完(datalist)とフィルター選択肢を更新する */
@@ -1096,6 +1323,14 @@
           saveData();
           renderAll();
           showToast('すべてのデータを削除しました');
+        });
+      });
+
+      // 勝率グラフの対象切り替え
+      document.querySelectorAll('.chart-scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartScope = btn.dataset.scope;
+          renderWinRateChart();
         });
       });
 
