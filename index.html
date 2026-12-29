@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>シャドバWB戦績トラッカー | SVWB Match Tracker</title>
-  <!-- Tailwind CSS の読み込み -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%239333ea'/%3E%3Cstop offset='100%25' stop-color='%23c026d3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l16 6v14c0 10.5-6.8 18.2-16 21-9.2-2.8-16-10.5-16-21V20l16-6z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 23v18M25 32h14' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts (Inter & Noto Sans JP) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +28,6 @@
     }
   </script>
   <style>
-    /* 基本スタイル（ダークモード基調） */
     body {
       background-color: #0a0f1c;
       color: #f1f5f9;
@@ -40,19 +38,16 @@
       border: 1px solid rgba(148, 163, 184, 0.12);
       backdrop-filter: blur(8px);
     }
-    /* トグルボタンのクリック感 */
     .toggle-btn {
       transition: all 0.15s ease-in-out;
     }
     .toggle-btn:active {
       transform: scale(0.97);
     }
-    /* カレンダーアイコンをダークモード向けに白く反転 */
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
       cursor: pointer;
     }
-    /* 履歴追加時のフェードインアニメーション */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -67,10 +62,8 @@
   <!-- ==================== 1. ヘッダー ==================== -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-      <!-- ロゴ・タイトル -->
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-          <!-- 盾モチーフの簡易SVGアイコン -->
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-3-5h6"/>
@@ -82,14 +75,12 @@
         </div>
       </div>
 
-      <!-- ヘッダー操作ボタン -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button id="btnLoadSample" type="button"
           class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
           サンプル読込
         </button>
 
-        <!-- CSVインポート（隠しinputをボタンで起動） -->
         <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
         <button id="btnImportCsv" type="button"
           class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition cursor-pointer flex items-center gap-1">
@@ -99,7 +90,6 @@
           <span class="hidden md:inline">CSV読込</span>
         </button>
 
-        <!-- CSVエクスポート -->
         <button id="btnExportCsv" type="button"
           class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition cursor-pointer flex items-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -108,7 +98,6 @@
           <span class="hidden md:inline">CSV出力</span>
         </button>
 
-        <!-- 全削除 -->
         <button id="btnClearAll" type="button"
           class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition cursor-pointer">
           全削除
@@ -120,9 +109,8 @@
   <!-- ==================== 2. メインコンテンツ ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- 2-1. サマリーカード（上部ダッシュボード） -->
+    <!-- 2-1. サマリーカード -->
     <section aria-label="戦績サマリー" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-      <!-- 総対戦数 -->
       <div class="glass-card rounded-2xl p-4 shadow-lg">
         <p class="text-xs font-medium text-slate-400">総対戦数</p>
         <div class="mt-2 flex items-baseline gap-1.5">
@@ -132,7 +120,6 @@
         <p id="statTotalRecord" class="mt-1 text-xs text-slate-500">0勝 0敗</p>
       </div>
 
-      <!-- 総合勝率 -->
       <div class="glass-card rounded-2xl p-4 shadow-lg">
         <p class="text-xs font-medium text-slate-400">総合勝率</p>
         <div class="mt-2 flex items-baseline gap-1">
@@ -144,7 +131,6 @@
         </div>
       </div>
 
-      <!-- 先攻勝率 -->
       <div class="glass-card rounded-2xl p-4 shadow-lg">
         <div class="flex items-center justify-between">
           <p class="text-xs font-medium text-slate-400">先攻勝率</p>
@@ -157,7 +143,6 @@
         <p id="statFirstRecord" class="mt-1 text-xs text-slate-500">0勝 0敗 (0戦)</p>
       </div>
 
-      <!-- 後攻勝率 -->
       <div class="glass-card rounded-2xl p-4 shadow-lg">
         <div class="flex items-center justify-between">
           <p class="text-xs font-medium text-slate-400">後攻勝率</p>
@@ -170,7 +155,6 @@
         <p id="statSecondRecord" class="mt-1 text-xs text-slate-500">0勝 0敗 (0戦)</p>
       </div>
 
-      <!-- 現在の連勝/連敗 -->
       <div class="glass-card rounded-2xl p-4 shadow-lg col-span-2 lg:col-span-1">
         <p class="text-xs font-medium text-slate-400">現在の連続記録</p>
         <div class="mt-2 flex items-baseline gap-2">
@@ -180,32 +164,10 @@
       </div>
     </section>
 
-    <!-- 2-1b. 勝率の推移グラフ -->
-    <section aria-label="勝率の推移" class="glass-card rounded-2xl p-5 shadow-xl">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-            勝率の推移
-          </h2>
-          <p id="chartCaption" class="mt-1 text-xs text-slate-500">試合を重ねたときの累積勝率です</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <div id="chartScopeBtns" class="inline-flex rounded-xl bg-slate-900/80 border border-slate-700/80 p-1">
-            <button type="button" data-scope="all" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white shadow cursor-pointer">全体</button>
-            <button type="button" data-scope="first" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white cursor-pointer">先攻</button>
-            <button type="button" data-scope="second" class="chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white cursor-pointer">後攻</button>
-          </div>
-          <span id="chartLatest" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 text-indigo-300">-</span>
-        </div>
-      </div>
-      <div id="winRateChart" class="relative w-full"></div>
-    </section>
-
-    <!-- 2-2. 入力フォーム & 集計・履歴の2カラムレイアウト -->
+    <!-- 2-2. 入力フォーム & グラフ・相性表・履歴 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- 左カラム：クイック戦績登録フォーム -->
+      <!-- 左カラム：戦績登録フォーム -->
       <section class="lg:col-span-5 glass-card rounded-2xl p-5 shadow-xl lg:sticky lg:top-20">
         <div class="flex items-center justify-between mb-4">
           <h2 id="formTitle" class="text-base font-bold text-white flex items-center gap-2">
@@ -218,32 +180,42 @@
         </div>
 
         <form id="matchForm" class="space-y-4">
-          <!-- 日付 -->
           <div>
             <label for="inputDate" class="block text-xs font-medium text-slate-300 mb-1.5">日付</label>
             <input type="date" id="inputDate" required
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition">
           </div>
 
-          <!-- 自分のクラス & 相手のクラス -->
+          <!-- フォーマット & 環境（弾・シーズン） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <span class="block text-xs font-medium text-slate-300 mb-1.5">フォーマット</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-format="ローテーション" class="toggle-btn format-btn py-2 rounded-xl text-xs font-bold border cursor-pointer">ローテ</button>
+                <button type="button" data-format="アンリミテッド" class="toggle-btn format-btn py-2 rounded-xl text-xs font-bold border cursor-pointer">アンリミ</button>
+              </div>
+            </div>
+            <div>
+              <label for="inputSeason" class="block text-xs font-medium text-slate-300 mb-1.5">環境 / 弾</label>
+              <input type="text" id="inputSeason" list="seasonSuggestions" placeholder="例: 第1弾、12月環境"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition">
+              <datalist id="seasonSuggestions"></datalist>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="inputMyClass" class="block text-xs font-medium text-slate-300 mb-1.5">自分のクラス</label>
               <select id="inputMyClass" required
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition">
-                <!-- JSの CLASSES 定数から自動生成 -->
-              </select>
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition"></select>
             </div>
             <div>
               <label for="inputOppClass" class="block text-xs font-medium text-slate-300 mb-1.5">相手のクラス</label>
               <select id="inputOppClass" required
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition">
-                <!-- JSの CLASSES 定数から自動生成 -->
-              </select>
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition"></select>
             </div>
           </div>
 
-          <!-- 自分のデッキ名（入力補完 datalist 付き） -->
           <div>
             <label for="inputDeckName" class="block text-xs font-medium text-slate-300 mb-1.5">自分のデッキ名</label>
             <input type="text" id="inputDeckName" list="deckSuggestions" placeholder="例: アグロナイトメア、ランプドラゴン" required
@@ -251,40 +223,28 @@
             <datalist id="deckSuggestions"></datalist>
           </div>
 
-          <!-- 先攻 / 後攻 トグルボタン -->
           <div>
             <span class="block text-xs font-medium text-slate-300 mb-1.5">先攻 / 後攻</span>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" data-turn="先攻" class="toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">
-                先攻
-              </button>
-              <button type="button" data-turn="後攻" class="toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">
-                後攻
-              </button>
+              <button type="button" data-turn="先攻" class="toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">先攻</button>
+              <button type="button" data-turn="後攻" class="toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">後攻</button>
             </div>
           </div>
 
-          <!-- 勝ち / 負け トグルボタン -->
           <div>
             <span class="block text-xs font-medium text-slate-300 mb-1.5">勝敗結果</span>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" data-result="勝ち" class="toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">
-                勝ち (WIN)
-              </button>
-              <button type="button" data-result="負け" class="toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">
-                負け (LOSE)
-              </button>
+              <button type="button" data-result="勝ち" class="toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">勝ち (WIN)</button>
+              <button type="button" data-result="負け" class="toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer">負け (LOSE)</button>
             </div>
           </div>
 
-          <!-- メモ（任意） -->
           <div>
             <label for="inputMemo" class="block text-xs font-medium text-slate-300 mb-1.5">メモ（任意）</label>
             <input type="text" id="inputMemo" placeholder="例: 超進化リーサル、マリガン反省、手札事故"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition">
           </div>
 
-          <!-- 送信・キャンセルボタン -->
           <div class="pt-1 flex gap-2">
             <button type="submit" id="btnSubmit"
               class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
@@ -298,8 +258,27 @@
         </form>
       </section>
 
-      <!-- 右カラム：相性表 & 対戦履歴 -->
+      <!-- 右カラム：勝率推移グラフ & 相性表 & 対戦履歴 -->
       <section class="lg:col-span-7 space-y-6">
+
+        <!-- 勝率推移グラフ -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-fuchsia-500"></span>
+              勝率推移グラフ
+            </h2>
+            <div class="inline-flex p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+              <button type="button" id="chartModeMatch" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow">
+                試合ごと（累積）
+              </button>
+              <button type="button" id="chartModeDay" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+                日別（累積）
+              </button>
+            </div>
+          </div>
+          <div id="winrateChartWrap"></div>
+        </div>
 
         <!-- タブ切り替え（相手7クラス別相性表 / 使用デッキ別） -->
         <div class="glass-card rounded-2xl p-5 shadow-xl">
@@ -318,7 +297,6 @@
             </div>
           </div>
 
-          <!-- 相手7クラス別 勝率テーブル -->
           <div id="tabPanelOpp" class="overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead>
@@ -329,13 +307,10 @@
                   <th class="pb-2.5 font-medium text-right w-32 sm:w-44">勝率</th>
                 </tr>
               </thead>
-              <tbody id="tbodyOppStats" class="divide-y divide-slate-800/60">
-                <!-- JSで全7クラスを描画 -->
-              </tbody>
+              <tbody id="tbodyOppStats" class="divide-y divide-slate-800/60"></tbody>
             </table>
           </div>
 
-          <!-- 使用デッキ別 勝率テーブル -->
           <div id="tabPanelDeck" class="hidden overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead>
@@ -346,9 +321,7 @@
                   <th class="pb-2.5 font-medium text-right w-32 sm:w-44">勝率</th>
                 </tr>
               </thead>
-              <tbody id="tbodyDeckStats" class="divide-y divide-slate-800/60">
-                <!-- JSで描画 -->
-              </tbody>
+              <tbody id="tbodyDeckStats" class="divide-y divide-slate-800/60"></tbody>
             </table>
           </div>
         </div>
@@ -366,7 +339,18 @@
             </button>
           </div>
 
-          <!-- フィルターバー -->
+          <!-- フォーマット・環境フィルター -->
+          <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+            <select id="filterFormat" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <option value="">すべてのフォーマット</option>
+              <option value="ローテーション">ローテーション</option>
+              <option value="アンリミテッド">アンリミテッド</option>
+            </select>
+            <select id="filterSeason" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <option value="">すべての環境</option>
+            </select>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
             <select id="filterDeck" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
               <option value="">すべてのデッキ</option>
@@ -386,14 +370,11 @@
               <option value="勝ち">勝ちのみ</option>
               <option value="負け">負けのみ</option>
             </select>
-            <input type="text" id="filterSearch" placeholder="デッキ名・メモ検索..."
+            <input type="text" id="filterSearch" placeholder="デッキ名・環境・メモ検索..."
               class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
           </div>
 
-          <!-- 履歴リスト -->
-          <div id="historyList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
-            <!-- JSで描画 -->
-          </div>
+          <div id="historyList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
 
       </section>
@@ -401,13 +382,11 @@
   </main>
 
   <!-- ==================== 3. 通知トースト & 確認モーダル ==================== -->
-  <!-- alert() の代わりに使う画面下部のトースト通知 -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white shadow-2xl flex items-center gap-2">
     <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
     <span id="toastMessage">通知メッセージ</span>
   </div>
 
-  <!-- confirm() の代わりに使う確認モーダル -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-700">
       <h3 id="modalTitle" class="text-base font-bold text-white mb-2">確認</h3>
@@ -423,7 +402,6 @@
     </div>
   </div>
 
-  <!-- フッター -->
   <footer class="border-t border-slate-800/70 py-4 mt-8">
     <p class="text-center text-xs text-slate-500">
       Shadowverse: Worlds Beyond 戦績トラッカー — データはブラウザの <code class="text-slate-400">localStorage</code> に自動保存されます。
@@ -432,12 +410,8 @@
 
   <!-- ==================== 4. JavaScript ロジック ==================== -->
   <script>
-    // --- 1. 定数・設定（WB仕様） ---
-    // localStorageに保存する際のキー名
     const STORAGE_KEY = 'svwb_match_tracker_data_v1';
 
-    // Shadowverse: Worlds Beyond (WB) の全7クラス
-    // ※ネクロマンサーとヴァンパイアは統合されて「ナイトメア」になっています
     const CLASSES = [
       'エルフ',
       'ロイヤル',
@@ -448,7 +422,6 @@
       'ネメシス'
     ];
 
-    // クラスごとのバッジ配色設定（ナイトメアは紫〜深紅系のダークパープル）
     const CLASS_COLORS = {
       'エルフ':     'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
       'ロイヤル':   'bg-amber-500/15 text-amber-300 border-amber-500/30',
@@ -459,37 +432,25 @@
       'ネメシス':   'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
     };
 
-    // アプリ全体の状態（ステート）
-    let matches = [];            // 戦績データの配列（matches[0]が最新）
-    let selectedTurn = '先攻';   // フォームで選択中の先攻/後攻
-    let selectedResult = '勝ち'; // フォームで選択中の勝ち/負け
-    let editingId = null;        // 編集中のデータID（新規登録時は null）
-    let modalCallback = null;    // 確認モーダルでOKを押した時の処理
-    let chartScope = 'all';      // 勝率グラフの対象（all / first / second）
-    let chartHit = null;         // グラフのヒット判定用（描画のたびに更新）
+    let matches = [];
+    let selectedFormat = 'ローテーション';
+    let selectedTurn = '先攻';
+    let selectedResult = '勝ち';
+    let editingId = null;
+    let modalCallback = null;
+    let chartMode = 'match';
 
-    // --- 2. データの保存・読み込み (localStorage) ---
-    /**
-     * localStorage から戦績データを読み込む
-     */
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          matches = Array.isArray(parsed) ? parsed : [];
-        } else {
-          matches = [];
-        }
+        const parsed = raw ? JSON.parse(raw) : [];
+        matches = Array.isArray(parsed) ? parsed : [];
       } catch (err) {
         console.error('データの読み込みに失敗しました:', err);
         matches = [];
       }
     }
 
-    /**
-     * 現在の戦績データ配列を localStorage に保存する
-     */
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
@@ -499,20 +460,17 @@
       }
     }
 
-    /**
-     * WBの全7クラスを使ったサンプルデータを追加する
-     */
     function loadSampleData() {
       const today = getTodayString();
       const samples = [
-        { date: today, myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ロイヤル',   turn: '先攻', result: '勝ち', memo: '序盤からテンポを取って押し切り' },
-        { date: today, myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ビショップ', turn: '後攻', result: '負け', memo: '回復カードが重くて届かず' },
-        { date: today, myClass: 'エルフ',     deckName: 'リノエルフ',       oppClass: 'ウィッチ',   turn: '先攻', result: '勝ち', memo: '7T超進化リーサル成功' },
-        { date: today, myClass: 'ロイヤル',   deckName: '連携ロイヤル',     oppClass: 'ドラゴン',   turn: '後攻', result: '勝ち', memo: '横展開が刺さった' },
-        { date: today, myClass: 'ウィッチ',   deckName: 'スペルウィッチ',   oppClass: 'ネメシス',   turn: '先攻', result: '勝ち', memo: 'マリガン完璧' },
-        { date: today, myClass: 'ドラゴン',   deckName: 'ランプドラゴン',   oppClass: 'エルフ',     turn: '後攻', result: '負け', memo: 'PPブーストを引けず' },
-        { date: today, myClass: 'ビショップ', deckName: '守護ビショップ',   oppClass: 'ナイトメア', turn: '先攻', result: '勝ち', memo: '守護を並べて耐えきった' },
-        { date: today, myClass: 'ネメシス',   deckName: 'AFネメシス',       oppClass: 'ロイヤル',   turn: '後攻', result: '勝ち', memo: '盤面処理が上手くいった' }
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ロイヤル',   turn: '先攻', result: '勝ち', memo: '序盤からテンポを取って押し切り' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ビショップ', turn: '後攻', result: '負け', memo: '回復カードが重くて届かず' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'エルフ',     deckName: 'リノエルフ',       oppClass: 'ウィッチ',   turn: '先攻', result: '勝ち', memo: '7T超進化リーサル成功' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ロイヤル',   deckName: '連携ロイヤル',     oppClass: 'ドラゴン',   turn: '後攻', result: '勝ち', memo: '横展開が刺さった' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ウィッチ',   deckName: 'スペルウィッチ',   oppClass: 'ネメシス',   turn: '先攻', result: '勝ち', memo: 'マリガン完璧' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ドラゴン',   deckName: 'ランプドラゴン',   oppClass: 'エルフ',     turn: '後攻', result: '負け', memo: 'PPブーストを引けず' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ビショップ', deckName: '守護ビショップ',   oppClass: 'ナイトメア', turn: '先攻', result: '勝ち', memo: '守護を並べて耐えきった' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ネメシス',   deckName: 'AFネメシス',       oppClass: 'ロイヤル',   turn: '後攻', result: '勝ち', memo: '盤面処理が上手くいった' }
       ];
 
       const newRecords = samples.map((item, idx) => ({
@@ -525,23 +483,15 @@
       showToast('WB仕様のサンプルデータを8件読み込みました');
     }
 
-    // --- 3. ユーティリティ関数 ---
-    /** 今日の日付を YYYY-MM-DD 形式で返す */
     function getTodayString() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    /** 勝率(%)を計算して小数第1位までの文字列で返す */
     function calcWinRate(wins, total) {
-      if (total === 0) return '0.0';
-      return ((wins / total) * 100).toFixed(1);
+      return total === 0 ? '0.0' : ((wins / total) * 100).toFixed(1);
     }
 
-    /** XSS対策：HTMLの特殊文字をエスケープする */
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -552,29 +502,22 @@
         .replace(/'/g, '&#39;');
     }
 
-    /** クラスバッジのHTMLを返す */
     function renderClassBadge(className) {
       const color = CLASS_COLORS[className] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
       return `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border ${color}">${escapeHtml(className)}</span>`;
     }
 
-    /** トースト通知を表示する */
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
       const dot = document.getElementById('toastDot');
       const msg = document.getElementById('toastMessage');
-
       msg.textContent = message;
       dot.className = 'w-2 h-2 rounded-full ' + (type === 'error' ? 'bg-rose-400' : 'bg-emerald-400');
-
       toast.classList.remove('hidden');
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
-    /** 確認モーダルを表示する */
     function openConfirmModal(title, desc, onConfirm) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalDesc').textContent = desc;
@@ -591,253 +534,74 @@
       modalCallback = null;
     }
 
-    // --- 4. 画面描画（サマリー・相性表・履歴） ---
-    /** 画面全体を最新データで再描画する */
+    function getFilteredMatches() {
+      const format = document.getElementById('filterFormat').value;
+      const season = document.getElementById('filterSeason').value;
+      const deck = document.getElementById('filterDeck').value;
+      const oppClass = document.getElementById('filterOppClass').value;
+      const turn = document.getElementById('filterTurn').value;
+      const result = document.getElementById('filterResult').value;
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      return matches.filter(m => {
+        if (format && (m.format || 'ローテーション') !== format) return false;
+        if (season && (m.season || '') !== season) return false;
+        if (deck && m.deckName !== deck) return false;
+        if (oppClass && m.oppClass !== oppClass) return false;
+        if (turn && m.turn !== turn) return false;
+        if (result && m.result !== result) return false;
+        if (search) {
+          const hay = `${m.deckName || ''} ${m.season || ''} ${m.format || ''} ${m.memo || ''} ${m.myClass || ''} ${m.oppClass || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
     function renderAll() {
-      updateDeckOptions();
+      updateOptions();
       renderSummary();
-      renderWinRateChart();
       renderOppStats();
       renderDeckStats();
       renderHistory();
     }
 
-    /**
-     * 試合を時系列（古い順）に並べる。
-     * 同じ日付の中では、配列の後ろにある記録を先に行われた試合とみなす。
-     */
-    function chronologicalMatches(list) {
-      return list
-        .map((m, idx) => ({ m, idx }))
-        .sort((a, b) => {
-          if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
-          return b.idx - a.idx;
-        })
-        .map(item => item.m);
-    }
-
-    /** 勝率グラフの切替ボタンの見た目を更新する */
-    function updateChartScopeButtons() {
-      const activeClass = {
-        all: 'bg-indigo-600 text-white shadow',
-        first: 'bg-amber-500 text-slate-950 shadow',
-        second: 'bg-sky-500 text-slate-950 shadow'
-      };
-      document.querySelectorAll('.chart-scope-btn').forEach(btn => {
-        const active = btn.dataset.scope === chartScope;
-        btn.className = 'chart-scope-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition ' +
-          (active ? activeClass[chartScope] : 'text-slate-400 hover:text-white');
-      });
-    }
-
-    /**
-     * 累積勝率の折れ線グラフを描画する。
-     * 外部ライブラリは使わず、SVGで描く。
-     */
-    function renderWinRateChart() {
-      const container = document.getElementById('winRateChart');
-      const caption = document.getElementById('chartCaption');
-      const latestEl = document.getElementById('chartLatest');
-      updateChartScopeButtons();
-
-      const palette = {
-        all:    { stroke: '#818cf8', fill: '#6366f1', text: 'text-indigo-300', label: '全体' },
-        first:  { stroke: '#fbbf24', fill: '#f59e0b', text: 'text-amber-300',  label: '先攻' },
-        second: { stroke: '#38bdf8', fill: '#0ea5e9', text: 'text-sky-300',    label: '後攻' }
-      };
-      const color = palette[chartScope];
-
-      let list = chronologicalMatches(matches);
-      if (chartScope === 'first') list = list.filter(m => m.turn === '先攻');
-      if (chartScope === 'second') list = list.filter(m => m.turn === '後攻');
-
-      if (list.length === 0) {
-        chartHit = null;
-        latestEl.textContent = '-';
-        latestEl.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 text-slate-500';
-        caption.textContent = chartScope === 'all'
-          ? '試合を重ねたときの累積勝率です'
-          : `${color.label}の試合がまだありません`;
-        container.innerHTML = `
-          <div class="h-52 flex items-center justify-center border border-dashed border-slate-800 rounded-2xl">
-            <p class="text-sm text-slate-500">戦績を登録すると勝率の推移が表示されます</p>
-          </div>`;
-        return;
-      }
-
-      const points = [];
-      let wins = 0;
-      list.forEach((m, i) => {
-        if (m.result === '勝ち') wins++;
-        points.push({
-          n: i + 1,
-          rate: (wins / (i + 1)) * 100,
-          result: m.result,
-          date: m.date,
-          deck: m.deckName,
-          opp: m.oppClass,
-          turn: m.turn
-        });
-      });
-
-      const latest = points[points.length - 1];
-      latestEl.textContent = `${color.label} ${latest.rate.toFixed(1)}%`;
-      latestEl.className = `px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900/80 border border-slate-700/80 ${color.text}`;
-      caption.textContent = `${color.label} ${points.length}戦の累積勝率（点にカーソルを合わせるとその試合の成績）`;
-
-      const W = 800;
-      const H = 250;
-      const pad = { l: 42, r: 16, t: 16, b: 32 };
-      const innerW = W - pad.l - pad.r;
-      const innerH = H - pad.t - pad.b;
-      const xAt = (idx) => pad.l + (points.length === 1 ? innerW / 2 : (idx / (points.length - 1)) * innerW);
-      const yAt = (rate) => pad.t + (1 - rate / 100) * innerH;
-
-      const lineD = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xAt(idx).toFixed(1)},${yAt(p.rate).toFixed(1)}`).join(' ');
-      const areaD = `${lineD} L${xAt(points.length - 1).toFixed(1)},${(pad.t + innerH).toFixed(1)} L${xAt(0).toFixed(1)},${(pad.t + innerH).toFixed(1)} Z`;
-
-      const grid = [0, 25, 50, 75, 100].map(v => {
-        const yy = yAt(v);
-        const isMid = v === 50;
-        return `
-          <line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}"
-            stroke="${isMid ? '#6366f1' : '#1e293b'}" stroke-width="1" ${isMid ? 'stroke-dasharray="4 4" opacity="0.7"' : ''}></line>
-          <text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${v}</text>`;
-      }).join('');
-
-      const multiDay = new Set(points.map(p => p.date)).size > 1;
-      const labelIdx = [];
-      const labelCount = points.length <= 12 ? points.length : 6;
-      for (let k = 0; k < labelCount; k++) {
-        labelIdx.push(Math.round(k * (points.length - 1) / Math.max(1, labelCount - 1)));
-      }
-      const xLabels = [...new Set(labelIdx)].map(idx => {
-        const p = points[idx];
-        const text = multiDay ? p.date.slice(5).replace('-', '/') : `#${p.n}`;
-        return `<text x="${xAt(idx).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${text}</text>`;
-      }).join('');
-
-      const showDots = points.length <= 40;
-      const dots = showDots
-        ? points.map((p, idx) => {
-            const win = p.result === '勝ち';
-            return `<circle cx="${xAt(idx).toFixed(1)}" cy="${yAt(p.rate).toFixed(1)}" r="${points.length > 20 ? 2.4 : 3.2}"
-              fill="${win ? '#34d399' : '#fb7185'}" stroke="#0a0f1c" stroke-width="1"></circle>`;
-          }).join('')
-        : '';
-
-      container.innerHTML = `
-        <svg id="winRateSvg" viewBox="0 0 ${W} ${H}" class="w-full h-56 sm:h-64 select-none" role="img"
-          aria-label="${color.label}の累積勝率。${points.length}戦、直近 ${latest.rate.toFixed(1)}パーセント">
-          <defs>
-            <linearGradient id="winRateFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${color.fill}" stop-opacity="0.35"></stop>
-              <stop offset="100%" stop-color="${color.fill}" stop-opacity="0"></stop>
-            </linearGradient>
-          </defs>
-          ${grid}
-          <path d="${areaD}" fill="url(#winRateFill)"></path>
-          <path d="${lineD}" fill="none" stroke="${color.stroke}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"></path>
-          ${dots}
-          <circle id="chartHoverDot" cx="0" cy="0" r="5" fill="${color.stroke}" stroke="#0a0f1c" stroke-width="2" class="hidden"></circle>
-          <line id="chartHoverLine" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + innerH}" stroke="${color.stroke}" stroke-opacity="0.35" stroke-dasharray="3 3" class="hidden"></line>
-          ${xLabels}
-        </svg>
-        <div id="chartTooltip" class="hidden absolute z-10 pointer-events-none px-2.5 py-2 rounded-xl bg-slate-950/95 border border-slate-700 text-[11px] text-slate-200 shadow-xl"></div>`;
-
-      chartHit = {
-        points: points.map((p, idx) => ({ ...p, x: xAt(idx), y: yAt(p.rate) })),
-        W, H, pad
-      };
-
-      const svg = document.getElementById('winRateSvg');
-      svg.addEventListener('mousemove', onChartMove);
-      svg.addEventListener('mouseleave', hideChartTooltip);
-    }
-
-    /** グラフ上のカーソル位置に最も近い試合を探し、ツールチップを出す */
-    function onChartMove(e) {
-      if (!chartHit || chartHit.points.length === 0) return;
-      const svg = e.currentTarget;
-      const rect = svg.getBoundingClientRect();
-      const vbX = ((e.clientX - rect.left) / rect.width) * chartHit.W;
-
-      let nearest = chartHit.points[0];
-      let best = Math.abs(nearest.x - vbX);
-      for (const p of chartHit.points) {
-        const dist = Math.abs(p.x - vbX);
-        if (dist < best) {
-          best = dist;
-          nearest = p;
-        }
-      }
-
-      const dot = document.getElementById('chartHoverDot');
-      const guide = document.getElementById('chartHoverLine');
-      const tip = document.getElementById('chartTooltip');
-      dot.setAttribute('cx', nearest.x);
-      dot.setAttribute('cy', nearest.y);
-      dot.classList.remove('hidden');
-      guide.setAttribute('x1', nearest.x);
-      guide.setAttribute('x2', nearest.x);
-      guide.classList.remove('hidden');
-
-      const win = nearest.result === '勝ち';
-      tip.innerHTML = `
-        <p class="font-semibold text-white">#${nearest.n}　${escapeHtml(nearest.date)}　<span class="${win ? 'text-emerald-300' : 'text-rose-300'}">${escapeHtml(nearest.result)}</span></p>
-        <p class="mt-0.5 text-slate-400">${escapeHtml(nearest.turn)} / ${escapeHtml(nearest.deck)} vs ${escapeHtml(nearest.opp)}</p>
-        <p class="mt-1 font-bold text-indigo-300">この時点の勝率 ${nearest.rate.toFixed(1)}%</p>`;
-      tip.classList.remove('hidden');
-
-      const tipW = tip.offsetWidth || 180;
-      const localX = (nearest.x / chartHit.W) * rect.width;
-      let left = localX + 12;
-      if (left + tipW > rect.width - 8) left = localX - tipW - 12;
-      tip.style.left = `${Math.max(4, left)}px`;
-      tip.style.top = '8px';
-    }
-
-    function hideChartTooltip() {
-      ['chartHoverDot', 'chartHoverLine', 'chartTooltip'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
-    }
-
-    /** デッキ名の入力補完(datalist)とフィルター選択肢を更新する */
-    function updateDeckOptions() {
+    function updateOptions() {
       const uniqueDecks = [...new Set(matches.map(m => m.deckName))].filter(Boolean).sort();
+      document.getElementById('deckSuggestions').innerHTML =
+        uniqueDecks.map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
 
-      // 入力フォームの候補
-      const datalist = document.getElementById('deckSuggestions');
-      datalist.innerHTML = uniqueDecks.map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
-
-      // 履歴フィルターのデッキ選択肢（選択状態を維持）
       const filterDeck = document.getElementById('filterDeck');
-      const currentVal = filterDeck.value;
+      const curDeck = filterDeck.value;
       filterDeck.innerHTML = '<option value="">すべてのデッキ</option>' +
         uniqueDecks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-      filterDeck.value = currentVal;
+      filterDeck.value = curDeck;
+
+      const uniqueSeasons = [...new Set(matches.map(m => m.season))].filter(Boolean).sort();
+      document.getElementById('seasonSuggestions').innerHTML =
+        uniqueSeasons.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+
+      const filterSeason = document.getElementById('filterSeason');
+      const curSeason = filterSeason.value;
+      filterSeason.innerHTML = '<option value="">すべての環境</option>' +
+        uniqueSeasons.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      filterSeason.value = curSeason;
     }
 
-    /** 上部サマリーカードを描画する */
     function renderSummary() {
       const total = matches.length;
       const wins = matches.filter(m => m.result === '勝ち').length;
       const losses = total - wins;
       const winRate = calcWinRate(wins, total);
 
-      // 先攻集計
       const firstMatches = matches.filter(m => m.turn === '先攻');
       const firstWins = firstMatches.filter(m => m.result === '勝ち').length;
       const firstRate = calcWinRate(firstWins, firstMatches.length);
 
-      // 後攻集計
       const secondMatches = matches.filter(m => m.turn === '後攻');
       const secondWins = secondMatches.filter(m => m.result === '勝ち').length;
       const secondRate = calcWinRate(secondWins, secondMatches.length);
 
-      // DOM反映
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statTotalRecord').textContent = `${wins}勝 ${losses}敗`;
       document.getElementById('statWinRate').textContent = winRate;
@@ -849,7 +613,6 @@
       document.getElementById('statSecondRate').textContent = secondRate;
       document.getElementById('statSecondRecord').textContent = `${secondWins}勝 ${secondMatches.length - secondWins}敗 (${secondMatches.length}戦)`;
 
-      // 現在の連勝/連敗を計算（matches[0]が最新）
       const streakEl = document.getElementById('statStreak');
       const streakSub = document.getElementById('statStreakSub');
       if (total === 0) {
@@ -875,7 +638,6 @@
       }
     }
 
-    /** 相手7クラス別の相性表を描画する（常に全7クラスを表示） */
     function renderOppStats() {
       const tbody = document.getElementById('tbodyOppStats');
       const stats = CLASSES.map(cls => {
@@ -915,7 +677,6 @@
       }).join('');
     }
 
-    /** 使用デッキ別の勝率テーブルを描画する */
     function renderDeckStats() {
       const tbody = document.getElementById('tbodyDeckStats');
       if (matches.length === 0) {
@@ -939,24 +700,24 @@
         .sort((a, b) => b.total - a.total || b.rate - a.rate);
 
       tbody.innerHTML = stats.map(s => {
-        const rateStr = s.rate.toFixed(1);
-        const barColor = s.rate >= 50 ? 'bg-indigo-500' : 'bg-rose-500';
+        const barColor = s.rate >= 50 ? 'bg-emerald-500' : 'bg-rose-500';
+        const textColor = s.rate >= 50 ? 'text-emerald-400' : 'text-rose-400';
         return `
           <tr class="hover:bg-slate-800/30 transition">
             <td class="py-3">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                <span class="font-medium text-white text-xs sm:text-sm">${escapeHtml(s.deckName)}</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-medium text-white">${escapeHtml(s.deckName)}</span>
                 ${renderClassBadge(s.myClass)}
               </div>
             </td>
-            <td class="py-3 text-right text-slate-300 font-medium">${s.total}</td>
+            <td class="py-3 text-right text-slate-200 font-medium">${s.total}</td>
             <td class="py-3 text-right text-xs text-slate-400">${s.wins}勝 ${s.losses}敗</td>
             <td class="py-3 text-right">
               <div class="flex items-center justify-end gap-2">
                 <div class="w-16 sm:w-24 bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                  <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${rateStr}%"></div>
+                  <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${s.rate.toFixed(1)}%"></div>
                 </div>
-                <span class="font-bold text-xs w-12 text-right ${s.rate >= 50 ? 'text-indigo-300' : 'text-rose-400'}">${rateStr}%</span>
+                <span class="font-bold text-xs w-12 text-right ${textColor}">${s.rate.toFixed(1)}%</span>
               </div>
             </td>
           </tr>
@@ -964,115 +725,193 @@
       }).join('');
     }
 
-    /** フィルター条件に一致する対戦履歴を描画する */
-    function renderHistory() {
-      const fDeck = document.getElementById('filterDeck').value;
-      const fOpp = document.getElementById('filterOppClass').value;
-      const fTurn = document.getElementById('filterTurn').value;
-      const fResult = document.getElementById('filterResult').value;
-      const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
+    function buildWinrateSeries(records, mode) {
+      const sorted = [...records].reverse();
 
-      const filtered = matches.filter(m => {
-        if (fDeck && m.deckName !== fDeck) return false;
-        if (fOpp && m.oppClass !== fOpp) return false;
-        if (fTurn && m.turn !== fTurn) return false;
-        if (fResult && m.result !== fResult) return false;
-        if (fSearch) {
-          const text = `${m.deckName} ${m.myClass} ${m.oppClass} ${m.memo || ''}`.toLowerCase();
-          if (!text.includes(fSearch)) return false;
+      if (mode === 'day') {
+        const byDay = new Map();
+        for (const r of sorted) {
+          const key = r.date || '不明';
+          if (!byDay.has(key)) byDay.set(key, { wins: 0, total: 0 });
+          const cur = byDay.get(key);
+          cur.total += 1;
+          if (r.result === '勝ち') cur.wins += 1;
         }
-        return true;
+        let cumWins = 0;
+        let cumTotal = 0;
+        return [...byDay.entries()].map(([label, v]) => {
+          cumWins += v.wins;
+          cumTotal += v.total;
+          return {
+            label,
+            rate: (cumWins / cumTotal) * 100,
+            detail: `${cumWins}勝${cumTotal - cumWins}敗 (累計${cumTotal}戦)`
+          };
+        });
+      }
+
+      let wins = 0;
+      return sorted.map((r, idx) => {
+        if (r.result === '勝ち') wins += 1;
+        const total = idx + 1;
+        return {
+          label: `#${total} (${r.date || ''})`,
+          rate: (wins / total) * 100,
+          detail: `${r.result} / 累計${wins}勝${total - wins}敗`
+        };
+      });
+    }
+
+    function renderWinrateChart(records) {
+      const wrap = document.getElementById('winrateChartWrap');
+      if (!wrap) return;
+
+      const series = buildWinrateSeries(records, chartMode);
+      if (series.length < 2) {
+        wrap.innerHTML = `<p class="py-8 text-center text-xs text-slate-500">グラフを表示するには2戦以上のデータが必要です（現在の絞込: ${records.length}件）</p>`;
+        return;
+      }
+
+      const width = 760;
+      const height = 220;
+      const pad = { top: 18, right: 20, bottom: 34, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const points = series.map((d, i) => {
+        const x = pad.left + (i / (series.length - 1)) * plotW;
+        const y = pad.top + (1 - d.rate / 100) * plotH;
+        return { ...d, x, y };
       });
 
+      const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const area = `${pad.left},${pad.top + plotH} ${polyline} ${points[points.length - 1].x.toFixed(1)},${pad.top + plotH}`;
+
+      const gridRates = [0, 25, 50, 75, 100];
+      const gridSvg = gridRates.map(g => {
+        const y = pad.top + (1 - g / 100) * plotH;
+        const stroke = g === 50 ? 'rgba(148,163,184,0.35)' : 'rgba(148,163,184,0.12)';
+        return `
+          <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="${stroke}" stroke-dasharray="${g === 50 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="rgba(148,163,184,0.8)">${g}%</text>
+        `;
+      }).join('');
+
+      const dotsSvg = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="#a78bfa" stroke="#0a0f1c" stroke-width="1.5">
+          <title>${escapeHtml(p.label)}：${p.rate.toFixed(1)}%（${escapeHtml(p.detail)}）</title>
+        </circle>
+      `).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto block rounded-xl bg-slate-900/60 border border-slate-800/70">
+          ${gridSvg}
+          <polygon points="${area}" fill="rgba(139,92,246,0.18)" />
+          <polyline points="${polyline}" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          ${dotsSvg}
+          <text x="${pad.left}" y="${height - 10}" font-size="11" fill="rgba(148,163,184,0.8)">${escapeHtml(points[0].label)}</text>
+          <text x="${width - pad.right}" y="${height - 10}" text-anchor="end" font-size="11" fill="rgba(148,163,184,0.8)">${escapeHtml(points[points.length - 1].label)}</text>
+        </svg>
+      `;
+    }
+
+    function renderHistory() {
+      const filtered = getFilteredMatches();
+      renderWinrateChart(filtered);
+
       document.getElementById('historyCount').textContent = `${filtered.length}件`;
-      const container = document.getElementById('historyList');
+      const listEl = document.getElementById('historyList');
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="py-12 text-center border border-dashed border-slate-800 rounded-2xl">
-            <p class="text-sm text-slate-400 font-medium">${matches.length === 0 ? 'まだ戦績が登録されていません' : '条件に一致する戦績がありません'}</p>
-            <p class="text-xs text-slate-500 mt-1">${matches.length === 0 ? '左のフォームから記録するか、右上の「サンプル読込」を試してください' : '絞り込み条件を変更してみてください'}</p>
+        listEl.innerHTML = `
+          <div class="py-12 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            ${matches.length === 0
+              ? 'まだ戦績が登録されていません。左のフォームから記録するか、上部の「サンプル読込」をお試しください。'
+              : '条件に一致する対戦履歴がありません。'}
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(m => {
+      listEl.innerHTML = filtered.map(m => {
         const isWin = m.result === '勝ち';
-        const resultBadge = isWin
-          ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">WIN</span>`
-          : `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">LOSE</span>`;
-        const turnBadge = m.turn === '先攻'
-          ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 text-amber-300">先攻</span>`
-          : `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/15 text-sky-300">後攻</span>`;
+        const badgeStyle = isWin
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        const turnStyle = m.turn === '先攻'
+          ? 'bg-amber-500/15 text-amber-300 border-amber-500/25'
+          : 'bg-sky-500/15 text-sky-300 border-sky-500/25';
+        const fmt = m.format || 'ローテーション';
+        const fmtShort = fmt === 'アンリミテッド' ? 'アンリミ' : 'ローテ';
 
         return `
-          <article class="animate-fade-in rounded-xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800/80 p-3.5 transition">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <!-- 左：結果・日付・デッキ・対戦相手 -->
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  ${resultBadge}
-                  ${turnBadge}
-                  <span class="text-xs text-slate-500">${escapeHtml(m.date)}</span>
-                  <span class="text-xs font-semibold text-white">${escapeHtml(m.deckName)}</span>
-                  ${renderClassBadge(m.myClass)}
-                  <span class="text-xs text-slate-500">vs</span>
-                  ${renderClassBadge(m.oppClass)}
-                </div>
-                ${m.memo ? `<p class="text-xs text-slate-400 pl-0.5">📝 ${escapeHtml(m.memo)}</p>` : ''}
+          <div class="animate-fade-in p-3.5 rounded-xl bg-slate-900/75 border border-slate-800/80 hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded border ${badgeStyle}">${isWin ? 'WIN' : 'LOSE'}</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded border ${turnStyle}">${escapeHtml(m.turn)}</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${escapeHtml(fmtShort)}</span>
+                ${m.season ? `<span class="px-1.5 py-0.5 text-[11px] rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(m.season)}</span>` : ''}
+                <span class="text-xs text-slate-400">${escapeHtml(m.date)}</span>
+                <span class="text-xs text-slate-500">vs</span>
+                ${renderClassBadge(m.oppClass)}
               </div>
-
-              <!-- 右：編集・削除ボタン -->
-              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                <button type="button" onclick="startEdit('${escapeHtml(m.id)}')"
-                  class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-                  編集
-                </button>
-                <button type="button" onclick="confirmDelete('${escapeHtml(m.id)}')"
-                  class="px-2.5 py-1 text-xs rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition cursor-pointer">
-                  削除
-                </button>
+              <div class="flex items-center gap-2 flex-wrap text-xs">
+                ${renderClassBadge(m.myClass)}
+                <span class="font-semibold text-white truncate">${escapeHtml(m.deckName)}</span>
               </div>
+              ${m.memo ? `<p class="text-xs text-slate-400 break-words">${escapeHtml(m.memo)}</p>` : ''}
             </div>
-          </article>
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button type="button" onclick="startEdit('${escapeHtml(m.id)}')"
+                class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                編集
+              </button>
+              <button type="button" onclick="deleteMatch('${escapeHtml(m.id)}')"
+                class="px-2.5 py-1 text-xs rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition cursor-pointer">
+                削除
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    // --- 5. フォーム操作（登録・編集・削除） ---
-    /** 先攻/後攻・勝ち/負けのトグルボタンの見た目を更新 */
     function updateToggleButtons() {
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        const active = btn.dataset.format === selectedFormat;
+        btn.className = 'toggle-btn format-btn py-2 rounded-xl text-xs font-bold border cursor-pointer ' + (active
+          ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/60 shadow-inner'
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
+      });
+
       document.querySelectorAll('.turn-btn').forEach(btn => {
-        const isActive = btn.dataset.turn === selectedTurn;
-        if (isActive) {
-          btn.className = selectedTurn === '先攻'
-            ? 'toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-inner'
-            : 'toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/60 shadow-inner';
-        } else {
-          btn.className = 'toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-slate-900/60 text-slate-400 border-slate-700/70 hover:text-slate-200';
-        }
+        const active = btn.dataset.turn === selectedTurn;
+        btn.className = 'toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer ' + (active
+          ? (btn.dataset.turn === '先攻'
+              ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 shadow-inner'
+              : 'bg-sky-500/20 text-sky-200 border-sky-400/60 shadow-inner')
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
       });
 
       document.querySelectorAll('.result-btn').forEach(btn => {
-        const isActive = btn.dataset.result === selectedResult;
-        if (isActive) {
-          btn.className = selectedResult === '勝ち'
-            ? 'toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-emerald-500/20 text-emerald-300 border-emerald-500/60 shadow-inner'
-            : 'toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-rose-500/20 text-rose-300 border-rose-500/60 shadow-inner';
-        } else {
-          btn.className = 'toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer bg-slate-900/60 text-slate-400 border-slate-700/70 hover:text-slate-200';
-        }
+        const active = btn.dataset.result === selectedResult;
+        btn.className = 'toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer ' + (active
+          ? (btn.dataset.result === '勝ち'
+              ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60 shadow-inner'
+              : 'bg-rose-500/20 text-rose-200 border-rose-400/60 shadow-inner')
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
       });
     }
 
-    /** 編集モードを開始する */
-    function startEdit(id) {
+    window.startEdit = function(id) {
       const target = matches.find(m => m.id === id);
       if (!target) return;
 
       editingId = id;
-      document.getElementById('inputDate').value = target.date;
+      document.getElementById('inputDate').value = target.date || getTodayString();
+      selectedFormat = target.format || 'ローテーション';
+      document.getElementById('inputSeason').value = target.season || '';
       document.getElementById('inputMyClass').value = target.myClass;
       document.getElementById('inputOppClass').value = target.oppClass;
       document.getElementById('inputDeckName').value = target.deckName;
@@ -1081,148 +920,122 @@
       selectedResult = target.result;
       updateToggleButtons();
 
-      document.getElementById('formTitle').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>戦績を編集する`;
+      document.getElementById('formTitle').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>戦績を編集する';
       document.getElementById('editModeBadge').classList.remove('hidden');
       document.getElementById('btnSubmit').textContent = '変更を保存する';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
+    };
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /** 編集モードを解除する */
     function cancelEdit() {
       editingId = null;
-      document.getElementById('inputMemo').value = '';
-      document.getElementById('formTitle').innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>戦績を記録する`;
+      document.getElementById('formTitle').innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span>戦績を記録する';
       document.getElementById('editModeBadge').classList.add('hidden');
       document.getElementById('btnSubmit').textContent = '戦績を登録する';
       document.getElementById('btnCancelEdit').classList.add('hidden');
+      document.getElementById('inputMemo').value = '';
     }
 
-    /** 1件の戦績を削除する */
-    function confirmDelete(id) {
-      openConfirmModal('戦績の削除', 'この試合のデータを削除してもよろしいですか？', () => {
+    window.deleteMatch = function(id) {
+      openConfirmModal('戦績の削除', 'この対戦記録を削除しますか？', () => {
         matches = matches.filter(m => m.id !== id);
         if (editingId === id) cancelEdit();
         saveData();
         renderAll();
-        showToast('戦績を1件削除しました');
+        showToast('戦績を削除しました');
       });
-    }
+    };
 
-    // --- 6. CSV エクスポート & インポート機能 ---
-    /** CSVファイルとしてダウンロードする */
     function exportToCsv() {
       if (matches.length === 0) {
         showToast('出力するデータがありません', 'error');
         return;
       }
-
-      // Excelで文字化けしないように BOM(\uFEFF) を先頭に付与
-      const header = ['日付', '自クラス', '使用デッキ名', '相手クラス', '先攻/後攻', '勝敗', 'メモ'];
+      const headers = ['日付', 'フォーマット', '環境', '自分のクラス', 'デッキ名', '相手のクラス', '先攻/後攻', '勝敗', 'メモ'];
       const rows = matches.map(m => [
-        m.date,
-        m.myClass,
-        m.deckName,
-        m.oppClass,
-        m.turn,
-        m.result,
-        (m.memo || '').replace(/"/g, '""')
-      ].map(v => `"${v}"`).join(','));
+        m.date, m.format || 'ローテーション', m.season || '', m.myClass, m.deckName, m.oppClass, m.turn, m.result, m.memo || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
 
-      const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `svwb_records_${getTodayString()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `svwb_matches_${getTodayString()}.csv`;
+      a.click();
       URL.revokeObjectURL(url);
-
-      showToast('CSVファイルをダウンロードしました');
+      showToast('CSVを出力しました');
     }
 
-    /**
-     * CSVの1行を配列に分割する（ダブルクォート囲み・カンマ入りメモに対応）
-     */
     function parseCsvLine(line) {
       const result = [];
-      let current = '';
+      let cur = '';
       let inQuotes = false;
-
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
-        if (inQuotes) {
-          if (ch === '"' && line[i + 1] === '"') {
-            current += '"';
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
             i++;
-          } else if (ch === '"') {
-            inQuotes = false;
           } else {
-            current += ch;
+            inQuotes = !inQuotes;
           }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur);
+          cur = '';
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            result.push(current);
-            current = '';
-          } else {
-            current += ch;
-          }
+          cur += ch;
         }
       }
-      result.push(current);
+      result.push(cur);
       return result;
     }
 
-    /** CSVファイルを読み込んで戦績データに追加する */
     function importFromCsv(file) {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          // BOMを除去して改行ごとに分割
-          const text = String(e.target.result || '').replace(/^\uFEFF/, '');
-          const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+          const text = String(e.target?.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
           if (lines.length <= 1) {
-            showToast('読み込めるデータが見つかりません', 'error');
+            showToast('有効なCSVデータが見つかりません', 'error');
             return;
           }
 
-          const imported = [];
-          // 1行目はヘッダーとしてスキップ
-          for (let i = 1; i < lines.length; i++) {
-            const cols = parseCsvLine(lines[i]);
-            if (cols.length < 6) continue;
-
-            const [date, myClass, deckName, oppClass, turn, result, memo = ''] = cols;
-            // WBの7クラスに含まれるデータのみ取り込む
-            if (!CLASSES.includes(myClass) || !CLASSES.includes(oppClass)) continue;
-
-            imported.push({
-              id: 'imp_' + Date.now() + '_' + i,
-              date: date || getTodayString(),
-              myClass,
-              deckName: deckName || '未設定デッキ',
-              oppClass,
-              turn: turn === '後攻' ? '後攻' : '先攻',
-              result: result === '負け' ? '負け' : '勝ち',
-              memo
-            });
-          }
-
-          if (imported.length === 0) {
-            showToast('WB仕様の有効なデータがありませんでした', 'error');
-            return;
-          }
+          const hasFormatCol = lines[0].includes('フォーマット');
+          const imported = lines.slice(1).map((line, idx) => {
+            const cols = parseCsvLine(line);
+            if (hasFormatCol) {
+              return {
+                id: 'csv_' + Date.now() + '_' + idx,
+                date: cols[0] || getTodayString(),
+                format: cols[1] === 'アンリミテッド' ? 'アンリミテッド' : 'ローテーション',
+                season: cols[2] || '',
+                myClass: CLASSES.includes(cols[3]) ? cols[3] : 'ナイトメア',
+                deckName: cols[4] || '未設定デッキ',
+                oppClass: CLASSES.includes(cols[5]) ? cols[5] : 'エルフ',
+                turn: cols[6] === '後攻' ? '後攻' : '先攻',
+                result: cols[7] === '負け' ? '負け' : '勝ち',
+                memo: cols[8] || ''
+              };
+            }
+            return {
+              id: 'csv_' + Date.now() + '_' + idx,
+              date: cols[0] || getTodayString(),
+              format: 'ローテーション',
+              season: '',
+              myClass: CLASSES.includes(cols[1]) ? cols[1] : 'ナイトメア',
+              deckName: cols[2] || '未設定デッキ',
+              oppClass: CLASSES.includes(cols[3]) ? cols[3] : 'エルフ',
+              turn: cols[4] === '後攻' ? '後攻' : '先攻',
+              result: cols[5] === '負け' ? '負け' : '勝ち',
+              memo: cols[6] || ''
+            };
+          });
 
           matches = [...imported, ...matches];
           saveData();
           renderAll();
-          showToast(`${imported.length}件の戦績をインポートしました`);
+          showToast(`${imported.length}件のCSVデータを読み込みました`);
         } catch (err) {
           console.error('CSVインポート失敗:', err);
           showToast('CSVの読み込みに失敗しました', 'error');
@@ -1231,21 +1044,21 @@
       reader.readAsText(file, 'UTF-8');
     }
 
-    // --- 7. 初期化処理 ---
     function init() {
-      // セレクトボックスにWBの7クラスをセット
       const optionsHtml = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('inputMyClass').innerHTML = optionsHtml;
       document.getElementById('inputOppClass').innerHTML = optionsHtml;
       document.getElementById('filterOppClass').innerHTML = '<option value="">すべての相手クラス</option>' + optionsHtml;
-
-      // 日付の初期値を「今日」に設定
       document.getElementById('inputDate').value = getTodayString();
 
-      // トグルボタン初期状態
       updateToggleButtons();
 
-      // イベント登録：トグルボタン
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedFormat = btn.dataset.format;
+          updateToggleButtons();
+        });
+      });
       document.querySelectorAll('.turn-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedTurn = btn.dataset.turn;
@@ -1259,12 +1072,12 @@
         });
       });
 
-      // イベント登録：フォーム送信（登録・更新）
       document.getElementById('matchForm').addEventListener('submit', (e) => {
         e.preventDefault();
-
         const recordData = {
           date: document.getElementById('inputDate').value,
+          format: selectedFormat,
+          season: document.getElementById('inputSeason').value.trim(),
           myClass: document.getElementById('inputMyClass').value,
           oppClass: document.getElementById('inputOppClass').value,
           deckName: document.getElementById('inputDeckName').value.trim(),
@@ -1275,9 +1088,7 @@
 
         if (editingId) {
           const idx = matches.findIndex(m => m.id === editingId);
-          if (idx !== -1) {
-            matches[idx] = { ...matches[idx], ...recordData };
-          }
+          if (idx !== -1) matches[idx] = { ...matches[idx], ...recordData };
           cancelEdit();
           showToast('戦績を更新しました');
         } else {
@@ -1293,14 +1104,10 @@
         renderAll();
       });
 
-      // 編集キャンセル
       document.getElementById('btnCancelEdit').addEventListener('click', cancelEdit);
-
-      // ヘッダーボタン
       document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
       document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
 
-      // CSVインポート
       const csvFileInput = document.getElementById('csvFileInput');
       document.getElementById('btnImportCsv').addEventListener('click', () => {
         csvFileInput.value = '';
@@ -1311,7 +1118,6 @@
         if (file) importFromCsv(file);
       });
 
-      // 全削除
       document.getElementById('btnClearAll').addEventListener('click', () => {
         if (matches.length === 0) {
           showToast('削除するデータがありません', 'error');
@@ -1326,15 +1132,21 @@
         });
       });
 
-      // 勝率グラフの対象切り替え
-      document.querySelectorAll('.chart-scope-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          chartScope = btn.dataset.scope;
-          renderWinRateChart();
-        });
+      const chartModeMatch = document.getElementById('chartModeMatch');
+      const chartModeDay = document.getElementById('chartModeDay');
+      chartModeMatch.addEventListener('click', () => {
+        chartMode = 'match';
+        chartModeMatch.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        chartModeDay.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        renderHistory();
+      });
+      chartModeDay.addEventListener('click', () => {
+        chartMode = 'day';
+        chartModeDay.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        chartModeMatch.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        renderHistory();
       });
 
-      // 相性表タブ切り替え
       const tabBtnOpp = document.getElementById('tabBtnOpp');
       const tabBtnDeck = document.getElementById('tabBtnDeck');
       const tabPanelOpp = document.getElementById('tabPanelOpp');
@@ -1354,12 +1166,13 @@
         tabPanelOpp.classList.add('hidden');
       });
 
-      // フィルター
-      ['filterDeck', 'filterOppClass', 'filterTurn', 'filterResult'].forEach(id => {
+      ['filterFormat', 'filterSeason', 'filterDeck', 'filterOppClass', 'filterTurn', 'filterResult'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderHistory);
       });
       document.getElementById('filterSearch').addEventListener('input', renderHistory);
       document.getElementById('btnResetFilters').addEventListener('click', () => {
+        document.getElementById('filterFormat').value = '';
+        document.getElementById('filterSeason').value = '';
         document.getElementById('filterDeck').value = '';
         document.getElementById('filterOppClass').value = '';
         document.getElementById('filterTurn').value = '';
@@ -1368,14 +1181,12 @@
         renderHistory();
       });
 
-      // 確認モーダル
       document.getElementById('modalCancel').addEventListener('click', closeConfirmModal);
       document.getElementById('modalConfirm').addEventListener('click', () => {
         if (typeof modalCallback === 'function') modalCallback();
         closeConfirmModal();
       });
 
-      // 初回読み込み・描画
       loadData();
       renderAll();
     }
