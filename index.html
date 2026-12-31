@@ -328,23 +328,15 @@
 
         <!-- 対戦履歴 & フィルター -->
         <div class="glass-card rounded-2xl p-5 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-4">
             <h2 class="text-base font-bold text-white flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               対戦履歴
               <span id="historyCount" class="ml-1 px-2 py-0.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300">0件</span>
             </h2>
-            <div class="flex items-center gap-3 flex-wrap">
-              <button type="button" id="btnBulkUnlimited" class="text-xs text-indigo-300 hover:text-indigo-200 transition cursor-pointer">
-                表示中をアンリミ化
-              </button>
-              <button type="button" id="btnBulkRotation" class="text-xs text-purple-300 hover:text-purple-200 transition cursor-pointer">
-                表示中をローテ化
-              </button>
-              <button type="button" id="btnResetFilters" class="text-xs text-slate-400 hover:text-white transition cursor-pointer">
-                絞込リセット
-              </button>
-            </div>
+            <button type="button" id="btnResetFilters" class="text-xs text-indigo-400 hover:text-indigo-300 transition cursor-pointer">
+              絞込リセット
+            </button>
           </div>
 
           <!-- フォーマット・環境フィルター -->
@@ -364,4 +356,842 @@
               <option value="">すべてのデッキ</option>
             </select>
             <select id="filterOppClass" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="">すべての相手
+              <option value="">すべての相手クラス</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+            <select id="filterTurn" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <option value="">先攻 / 後攻</option>
+              <option value="先攻">先攻のみ</option>
+              <option value="後攻">後攻のみ</option>
+            </select>
+            <select id="filterResult" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <option value="">勝ち / 負け</option>
+              <option value="勝ち">勝ちのみ</option>
+              <option value="負け">負けのみ</option>
+            </select>
+            <input type="text" id="filterSearch" placeholder="デッキ名・環境・メモ検索..."
+              class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+          </div>
+
+          <div id="historyList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 3. 通知トースト & 確認モーダル ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white shadow-2xl flex items-center gap-2">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">通知メッセージ</span>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-700">
+      <h3 id="modalTitle" class="text-base font-bold text-white mb-2">確認</h3>
+      <p id="modalDesc" class="text-sm text-slate-300 mb-5">この操作を実行してもよろしいですか？</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="modalCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+          キャンセル
+        </button>
+        <button id="modalConfirm" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-800/70 py-4 mt-8">
+    <p class="text-center text-xs text-slate-500">
+      Shadowverse: Worlds Beyond 戦績トラッカー — データはブラウザの <code class="text-slate-400">localStorage</code> に自動保存されます。
+    </p>
+  </footer>
+
+  <!-- ==================== 4. JavaScript ロジック ==================== -->
+  <script>
+    const STORAGE_KEY = 'svwb_match_tracker_data_v1';
+
+    const CLASSES = [
+      'エルフ',
+      'ロイヤル',
+      'ウィッチ',
+      'ドラゴン',
+      'ナイトメア',
+      'ビショップ',
+      'ネメシス'
+    ];
+
+    const CLASS_COLORS = {
+      'エルフ':     'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      'ロイヤル':   'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      'ウィッチ':   'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+      'ドラゴン':   'bg-orange-500/15 text-orange-300 border-orange-500/30',
+      'ナイトメア': 'bg-gradient-to-r from-purple-900/60 to-rose-900/50 text-fuchsia-200 border-fuchsia-500/40',
+      'ビショップ': 'bg-slate-200/15 text-slate-200 border-slate-300/30',
+      'ネメシス':   'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+    };
+
+    let matches = [];
+    let selectedFormat = 'ローテーション';
+    let selectedTurn = '先攻';
+    let selectedResult = '勝ち';
+    let editingId = null;
+    let modalCallback = null;
+    let chartMode = 'match';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        matches = Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('データの読み込みに失敗しました:', err);
+        matches = [];
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+      } catch (err) {
+        console.error('データの保存に失敗しました:', err);
+        showToast('データの保存に失敗しました', 'error');
+      }
+    }
+
+    function loadSampleData() {
+      const today = getTodayString();
+      const samples = [
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ロイヤル',   turn: '先攻', result: '勝ち', memo: '序盤からテンポを取って押し切り' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ナイトメア', deckName: 'アグロナイトメア', oppClass: 'ビショップ', turn: '後攻', result: '負け', memo: '回復カードが重くて届かず' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'エルフ',     deckName: 'リノエルフ',       oppClass: 'ウィッチ',   turn: '先攻', result: '勝ち', memo: '7T超進化リーサル成功' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ロイヤル',   deckName: '連携ロイヤル',     oppClass: 'ドラゴン',   turn: '後攻', result: '勝ち', memo: '横展開が刺さった' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ウィッチ',   deckName: 'スペルウィッチ',   oppClass: 'ネメシス',   turn: '先攻', result: '勝ち', memo: 'マリガン完璧' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ドラゴン',   deckName: 'ランプドラゴン',   oppClass: 'エルフ',     turn: '後攻', result: '負け', memo: 'PPブーストを引けず' },
+        { date: today, format: 'ローテーション', season: '第1弾', myClass: 'ビショップ', deckName: '守護ビショップ',   oppClass: 'ナイトメア', turn: '先攻', result: '勝ち', memo: '守護を並べて耐えきった' },
+        { date: today, format: 'アンリミテッド', season: '12月環境', myClass: 'ネメシス',   deckName: 'AFネメシス',       oppClass: 'ロイヤル',   turn: '後攻', result: '勝ち', memo: '盤面処理が上手くいった' }
+      ];
+
+      const newRecords = samples.map((item, idx) => ({
+        id: 'sample_' + Date.now() + '_' + idx,
+        ...item
+      }));
+      matches = [...newRecords, ...matches];
+      saveData();
+      renderAll();
+      showToast('WB仕様のサンプルデータを8件読み込みました');
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function calcWinRate(wins, total) {
+      return total === 0 ? '0.0' : ((wins / total) * 100).toFixed(1);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderClassBadge(className) {
+      const color = CLASS_COLORS[className] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+      return `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border ${color}">${escapeHtml(className)}</span>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toastDot');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full ' + (type === 'error' ? 'bg-rose-400' : 'bg-emerald-400');
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      modalCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    function getFilteredMatches() {
+      const format = document.getElementById('filterFormat').value;
+      const season = document.getElementById('filterSeason').value;
+      const deck = document.getElementById('filterDeck').value;
+      const oppClass = document.getElementById('filterOppClass').value;
+      const turn = document.getElementById('filterTurn').value;
+      const result = document.getElementById('filterResult').value;
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      return matches.filter(m => {
+        if (format && (m.format || 'ローテーション') !== format) return false;
+        if (season && (m.season || '') !== season) return false;
+        if (deck && m.deckName !== deck) return false;
+        if (oppClass && m.oppClass !== oppClass) return false;
+        if (turn && m.turn !== turn) return false;
+        if (result && m.result !== result) return false;
+        if (search) {
+          const hay = `${m.deckName || ''} ${m.season || ''} ${m.format || ''} ${m.memo || ''} ${m.myClass || ''} ${m.oppClass || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      updateOptions();
+      renderSummary();
+      renderOppStats();
+      renderDeckStats();
+      renderHistory();
+    }
+
+    function updateOptions() {
+      const uniqueDecks = [...new Set(matches.map(m => m.deckName))].filter(Boolean).sort();
+      document.getElementById('deckSuggestions').innerHTML =
+        uniqueDecks.map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
+
+      const filterDeck = document.getElementById('filterDeck');
+      const curDeck = filterDeck.value;
+      filterDeck.innerHTML = '<option value="">すべてのデッキ</option>' +
+        uniqueDecks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      filterDeck.value = curDeck;
+
+      const uniqueSeasons = [...new Set(matches.map(m => m.season))].filter(Boolean).sort();
+      document.getElementById('seasonSuggestions').innerHTML =
+        uniqueSeasons.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+
+      const filterSeason = document.getElementById('filterSeason');
+      const curSeason = filterSeason.value;
+      filterSeason.innerHTML = '<option value="">すべての環境</option>' +
+        uniqueSeasons.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      filterSeason.value = curSeason;
+    }
+
+    function renderSummary() {
+      const total = matches.length;
+      const wins = matches.filter(m => m.result === '勝ち').length;
+      const losses = total - wins;
+      const winRate = calcWinRate(wins, total);
+
+      const firstMatches = matches.filter(m => m.turn === '先攻');
+      const firstWins = firstMatches.filter(m => m.result === '勝ち').length;
+      const firstRate = calcWinRate(firstWins, firstMatches.length);
+
+      const secondMatches = matches.filter(m => m.turn === '後攻');
+      const secondWins = secondMatches.filter(m => m.result === '勝ち').length;
+      const secondRate = calcWinRate(secondWins, secondMatches.length);
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statTotalRecord').textContent = `${wins}勝 ${losses}敗`;
+      document.getElementById('statWinRate').textContent = winRate;
+      document.getElementById('barWinRate').style.width = `${winRate}%`;
+
+      document.getElementById('statFirstRate').textContent = firstRate;
+      document.getElementById('statFirstRecord').textContent = `${firstWins}勝 ${firstMatches.length - firstWins}敗 (${firstMatches.length}戦)`;
+
+      document.getElementById('statSecondRate').textContent = secondRate;
+      document.getElementById('statSecondRecord').textContent = `${secondWins}勝 ${secondMatches.length - secondWins}敗 (${secondMatches.length}戦)`;
+
+      const streakEl = document.getElementById('statStreak');
+      const streakSub = document.getElementById('statStreakSub');
+      if (total === 0) {
+        streakEl.textContent = '-';
+        streakEl.className = 'text-2xl sm:text-3xl font-bold text-slate-300';
+        streakSub.textContent = 'データがありません';
+      } else {
+        const latestResult = matches[0].result;
+        let count = 0;
+        for (const m of matches) {
+          if (m.result === latestResult) count++;
+          else break;
+        }
+        if (latestResult === '勝ち') {
+          streakEl.textContent = `${count} 連勝`;
+          streakEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-400';
+          streakSub.textContent = '好調キープ中！';
+        } else {
+          streakEl.textContent = `${count} 連敗`;
+          streakEl.className = 'text-2xl sm:text-3xl font-bold text-rose-400';
+          streakSub.textContent = '次は勝てる！';
+        }
+      }
+    }
+
+    function renderOppStats() {
+      const tbody = document.getElementById('tbodyOppStats');
+      const stats = CLASSES.map(cls => {
+        const list = matches.filter(m => m.oppClass === cls);
+        const wins = list.filter(m => m.result === '勝ち').length;
+        return {
+          name: cls,
+          total: list.length,
+          wins,
+          losses: list.length - wins,
+          rate: list.length ? (wins / list.length) * 100 : null
+        };
+      });
+
+      tbody.innerHTML = stats.map(s => {
+        const hasData = s.total > 0;
+        const rateStr = hasData ? s.rate.toFixed(1) : '-';
+        const barWidth = hasData ? s.rate.toFixed(1) : 0;
+        const barColor = !hasData ? 'bg-slate-700' : (s.rate >= 50 ? 'bg-emerald-500' : 'bg-rose-500');
+        const textColor = !hasData ? 'text-slate-500' : (s.rate >= 50 ? 'text-emerald-400' : 'text-rose-400');
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3">${renderClassBadge(s.name)}</td>
+            <td class="py-3 text-right ${hasData ? 'text-slate-200 font-medium' : 'text-slate-600'}">${s.total}</td>
+            <td class="py-3 text-right text-xs ${hasData ? 'text-slate-400' : 'text-slate-600'}">${s.wins}勝 ${s.losses}敗</td>
+            <td class="py-3 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <div class="w-16 sm:w-24 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${barWidth}%"></div>
+                </div>
+                <span class="font-bold text-xs w-12 text-right ${textColor}">${hasData ? rateStr + '%' : '-'}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDeckStats() {
+      const tbody = document.getElementById('tbodyDeckStats');
+      if (matches.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-slate-500">戦績を登録すると使用デッキ別の成績が表示されます</td></tr>`;
+        return;
+      }
+
+      const map = new Map();
+      matches.forEach(m => {
+        const key = `${m.deckName}__${m.myClass}`;
+        if (!map.has(key)) {
+          map.set(key, { deckName: m.deckName, myClass: m.myClass, total: 0, wins: 0 });
+        }
+        const entry = map.get(key);
+        entry.total++;
+        if (m.result === '勝ち') entry.wins++;
+      });
+
+      const stats = Array.from(map.values())
+        .map(s => ({ ...s, losses: s.total - s.wins, rate: (s.wins / s.total) * 100 }))
+        .sort((a, b) => b.total - a.total || b.rate - a.rate);
+
+      tbody.innerHTML = stats.map(s => {
+        const barColor = s.rate >= 50 ? 'bg-emerald-500' : 'bg-rose-500';
+        const textColor = s.rate >= 50 ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-medium text-white">${escapeHtml(s.deckName)}</span>
+                ${renderClassBadge(s.myClass)}
+              </div>
+            </td>
+            <td class="py-3 text-right text-slate-200 font-medium">${s.total}</td>
+            <td class="py-3 text-right text-xs text-slate-400">${s.wins}勝 ${s.losses}敗</td>
+            <td class="py-3 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <div class="w-16 sm:w-24 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${s.rate.toFixed(1)}%"></div>
+                </div>
+                <span class="font-bold text-xs w-12 text-right ${textColor}">${s.rate.toFixed(1)}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function buildWinrateSeries(records, mode) {
+      const sorted = [...records].reverse();
+
+      if (mode === 'day') {
+        const byDay = new Map();
+        for (const r of sorted) {
+          const key = r.date || '不明';
+          if (!byDay.has(key)) byDay.set(key, { wins: 0, total: 0 });
+          const cur = byDay.get(key);
+          cur.total += 1;
+          if (r.result === '勝ち') cur.wins += 1;
+        }
+        let cumWins = 0;
+        let cumTotal = 0;
+        return [...byDay.entries()].map(([label, v]) => {
+          cumWins += v.wins;
+          cumTotal += v.total;
+          return {
+            label,
+            rate: (cumWins / cumTotal) * 100,
+            detail: `${cumWins}勝${cumTotal - cumWins}敗 (累計${cumTotal}戦)`
+          };
+        });
+      }
+
+      let wins = 0;
+      return sorted.map((r, idx) => {
+        if (r.result === '勝ち') wins += 1;
+        const total = idx + 1;
+        return {
+          label: `#${total} (${r.date || ''})`,
+          rate: (wins / total) * 100,
+          detail: `${r.result} / 累計${wins}勝${total - wins}敗`
+        };
+      });
+    }
+
+    function renderWinrateChart(records) {
+      const wrap = document.getElementById('winrateChartWrap');
+      if (!wrap) return;
+
+      const series = buildWinrateSeries(records, chartMode);
+      if (series.length < 2) {
+        wrap.innerHTML = `<p class="py-8 text-center text-xs text-slate-500">グラフを表示するには2戦以上のデータが必要です（現在の絞込: ${records.length}件）</p>`;
+        return;
+      }
+
+      const width = 760;
+      const height = 220;
+      const pad = { top: 18, right: 20, bottom: 34, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const points = series.map((d, i) => {
+        const x = pad.left + (i / (series.length - 1)) * plotW;
+        const y = pad.top + (1 - d.rate / 100) * plotH;
+        return { ...d, x, y };
+      });
+
+      const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const area = `${pad.left},${pad.top + plotH} ${polyline} ${points[points.length - 1].x.toFixed(1)},${pad.top + plotH}`;
+
+      const gridRates = [0, 25, 50, 75, 100];
+      const gridSvg = gridRates.map(g => {
+        const y = pad.top + (1 - g / 100) * plotH;
+        const stroke = g === 50 ? 'rgba(148,163,184,0.35)' : 'rgba(148,163,184,0.12)';
+        return `
+          <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="${stroke}" stroke-dasharray="${g === 50 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="rgba(148,163,184,0.8)">${g}%</text>
+        `;
+      }).join('');
+
+      const dotsSvg = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="#a78bfa" stroke="#0a0f1c" stroke-width="1.5">
+          <title>${escapeHtml(p.label)}：${p.rate.toFixed(1)}%（${escapeHtml(p.detail)}）</title>
+        </circle>
+      `).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto block rounded-xl bg-slate-900/60 border border-slate-800/70">
+          ${gridSvg}
+          <polygon points="${area}" fill="rgba(139,92,246,0.18)" />
+          <polyline points="${polyline}" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          ${dotsSvg}
+          <text x="${pad.left}" y="${height - 10}" font-size="11" fill="rgba(148,163,184,0.8)">${escapeHtml(points[0].label)}</text>
+          <text x="${width - pad.right}" y="${height - 10}" text-anchor="end" font-size="11" fill="rgba(148,163,184,0.8)">${escapeHtml(points[points.length - 1].label)}</text>
+        </svg>
+      `;
+    }
+
+    function renderHistory() {
+      const filtered = getFilteredMatches();
+      renderWinrateChart(filtered);
+
+      document.getElementById('historyCount').textContent = `${filtered.length}件`;
+      const listEl = document.getElementById('historyList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-12 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            ${matches.length === 0
+              ? 'まだ戦績が登録されていません。左のフォームから記録するか、上部の「サンプル読込」をお試しください。'
+              : '条件に一致する対戦履歴がありません。'}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => {
+        const isWin = m.result === '勝ち';
+        const badgeStyle = isWin
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        const turnStyle = m.turn === '先攻'
+          ? 'bg-amber-500/15 text-amber-300 border-amber-500/25'
+          : 'bg-sky-500/15 text-sky-300 border-sky-500/25';
+        const fmt = m.format || 'ローテーション';
+        const fmtShort = fmt === 'アンリミテッド' ? 'アンリミ' : 'ローテ';
+
+        return `
+          <div class="animate-fade-in p-3.5 rounded-xl bg-slate-900/75 border border-slate-800/80 hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded border ${badgeStyle}">${isWin ? 'WIN' : 'LOSE'}</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded border ${turnStyle}">${escapeHtml(m.turn)}</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${escapeHtml(fmtShort)}</span>
+                ${m.season ? `<span class="px-1.5 py-0.5 text-[11px] rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(m.season)}</span>` : ''}
+                <span class="text-xs text-slate-400">${escapeHtml(m.date)}</span>
+                <span class="text-xs text-slate-500">vs</span>
+                ${renderClassBadge(m.oppClass)}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap text-xs">
+                ${renderClassBadge(m.myClass)}
+                <span class="font-semibold text-white truncate">${escapeHtml(m.deckName)}</span>
+              </div>
+              ${m.memo ? `<p class="text-xs text-slate-400 break-words">${escapeHtml(m.memo)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button type="button" onclick="startEdit('${escapeHtml(m.id)}')"
+                class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                編集
+              </button>
+              <button type="button" onclick="deleteMatch('${escapeHtml(m.id)}')"
+                class="px-2.5 py-1 text-xs rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition cursor-pointer">
+                削除
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateToggleButtons() {
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        const active = btn.dataset.format === selectedFormat;
+        btn.className = 'toggle-btn format-btn py-2 rounded-xl text-xs font-bold border cursor-pointer ' + (active
+          ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/60 shadow-inner'
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
+      });
+
+      document.querySelectorAll('.turn-btn').forEach(btn => {
+        const active = btn.dataset.turn === selectedTurn;
+        btn.className = 'toggle-btn turn-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer ' + (active
+          ? (btn.dataset.turn === '先攻'
+              ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 shadow-inner'
+              : 'bg-sky-500/20 text-sky-200 border-sky-400/60 shadow-inner')
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
+      });
+
+      document.querySelectorAll('.result-btn').forEach(btn => {
+        const active = btn.dataset.result === selectedResult;
+        btn.className = 'toggle-btn result-btn py-2.5 rounded-xl text-sm font-bold border cursor-pointer ' + (active
+          ? (btn.dataset.result === '勝ち'
+              ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60 shadow-inner'
+              : 'bg-rose-500/20 text-rose-200 border-rose-400/60 shadow-inner')
+          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200');
+      });
+    }
+
+    window.startEdit = function(id) {
+      const target = matches.find(m => m.id === id);
+      if (!target) return;
+
+      editingId = id;
+      document.getElementById('inputDate').value = target.date || getTodayString();
+      selectedFormat = target.format || 'ローテーション';
+      document.getElementById('inputSeason').value = target.season || '';
+      document.getElementById('inputMyClass').value = target.myClass;
+      document.getElementById('inputOppClass').value = target.oppClass;
+      document.getElementById('inputDeckName').value = target.deckName;
+      document.getElementById('inputMemo').value = target.memo || '';
+      selectedTurn = target.turn;
+      selectedResult = target.result;
+      updateToggleButtons();
+
+      document.getElementById('formTitle').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>戦績を編集する';
+      document.getElementById('editModeBadge').classList.remove('hidden');
+      document.getElementById('btnSubmit').textContent = '変更を保存する';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+    };
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('formTitle').innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span>戦績を記録する';
+      document.getElementById('editModeBadge').classList.add('hidden');
+      document.getElementById('btnSubmit').textContent = '戦績を登録する';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      document.getElementById('inputMemo').value = '';
+    }
+
+    window.deleteMatch = function(id) {
+      openConfirmModal('戦績の削除', 'この対戦記録を削除しますか？', () => {
+        matches = matches.filter(m => m.id !== id);
+        if (editingId === id) cancelEdit();
+        saveData();
+        renderAll();
+        showToast('戦績を削除しました');
+      });
+    };
+
+    function exportToCsv() {
+      if (matches.length === 0) {
+        showToast('出力するデータがありません', 'error');
+        return;
+      }
+      const headers = ['日付', 'フォーマット', '環境', '自分のクラス', 'デッキ名', '相手のクラス', '先攻/後攻', '勝敗', 'メモ'];
+      const rows = matches.map(m => [
+        m.date, m.format || 'ローテーション', m.season || '', m.myClass, m.deckName, m.oppClass, m.turn, m.result, m.memo || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `svwb_matches_${getTodayString()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSVを出力しました');
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    function importFromCsv(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target?.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length <= 1) {
+            showToast('有効なCSVデータが見つかりません', 'error');
+            return;
+          }
+
+          const hasFormatCol = lines[0].includes('フォーマット');
+          const imported = lines.slice(1).map((line, idx) => {
+            const cols = parseCsvLine(line);
+            if (hasFormatCol) {
+              return {
+                id: 'csv_' + Date.now() + '_' + idx,
+                date: cols[0] || getTodayString(),
+                format: cols[1] === 'アンリミテッド' ? 'アンリミテッド' : 'ローテーション',
+                season: cols[2] || '',
+                myClass: CLASSES.includes(cols[3]) ? cols[3] : 'ナイトメア',
+                deckName: cols[4] || '未設定デッキ',
+                oppClass: CLASSES.includes(cols[5]) ? cols[5] : 'エルフ',
+                turn: cols[6] === '後攻' ? '後攻' : '先攻',
+                result: cols[7] === '負け' ? '負け' : '勝ち',
+                memo: cols[8] || ''
+              };
+            }
+            return {
+              id: 'csv_' + Date.now() + '_' + idx,
+              date: cols[0] || getTodayString(),
+              format: 'ローテーション',
+              season: '',
+              myClass: CLASSES.includes(cols[1]) ? cols[1] : 'ナイトメア',
+              deckName: cols[2] || '未設定デッキ',
+              oppClass: CLASSES.includes(cols[3]) ? cols[3] : 'エルフ',
+              turn: cols[4] === '後攻' ? '後攻' : '先攻',
+              result: cols[5] === '負け' ? '負け' : '勝ち',
+              memo: cols[6] || ''
+            };
+          });
+
+          matches = [...imported, ...matches];
+          saveData();
+          renderAll();
+          showToast(`${imported.length}件のCSVデータを読み込みました`);
+        } catch (err) {
+          console.error('CSVインポート失敗:', err);
+          showToast('CSVの読み込みに失敗しました', 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function init() {
+      const optionsHtml = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('inputMyClass').innerHTML = optionsHtml;
+      document.getElementById('inputOppClass').innerHTML = optionsHtml;
+      document.getElementById('filterOppClass').innerHTML = '<option value="">すべての相手クラス</option>' + optionsHtml;
+      document.getElementById('inputDate').value = getTodayString();
+
+      updateToggleButtons();
+
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedFormat = btn.dataset.format;
+          updateToggleButtons();
+        });
+      });
+      document.querySelectorAll('.turn-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTurn = btn.dataset.turn;
+          updateToggleButtons();
+        });
+      });
+      document.querySelectorAll('.result-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedResult = btn.dataset.result;
+          updateToggleButtons();
+        });
+      });
+
+      document.getElementById('matchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const recordData = {
+          date: document.getElementById('inputDate').value,
+          format: selectedFormat,
+          season: document.getElementById('inputSeason').value.trim(),
+          myClass: document.getElementById('inputMyClass').value,
+          oppClass: document.getElementById('inputOppClass').value,
+          deckName: document.getElementById('inputDeckName').value.trim(),
+          turn: selectedTurn,
+          result: selectedResult,
+          memo: document.getElementById('inputMemo').value.trim()
+        };
+
+        if (editingId) {
+          const idx = matches.findIndex(m => m.id === editingId);
+          if (idx !== -1) matches[idx] = { ...matches[idx], ...recordData };
+          cancelEdit();
+          showToast('戦績を更新しました');
+        } else {
+          matches.unshift({
+            id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            ...recordData
+          });
+          document.getElementById('inputMemo').value = '';
+          showToast('戦績を登録しました');
+        }
+
+        saveData();
+        renderAll();
+      });
+
+      document.getElementById('btnCancelEdit').addEventListener('click', cancelEdit);
+      document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
+      document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
+
+      const csvFileInput = document.getElementById('csvFileInput');
+      document.getElementById('btnImportCsv').addEventListener('click', () => {
+        csvFileInput.value = '';
+        csvFileInput.click();
+      });
+      csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importFromCsv(file);
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (matches.length === 0) {
+          showToast('削除するデータがありません', 'error');
+          return;
+        }
+        openConfirmModal('全データの削除', '保存されているすべての戦績データを削除します。この操作は取り消せません。', () => {
+          matches = [];
+          cancelEdit();
+          saveData();
+          renderAll();
+          showToast('すべてのデータを削除しました');
+        });
+      });
+
+      const chartModeMatch = document.getElementById('chartModeMatch');
+      const chartModeDay = document.getElementById('chartModeDay');
+      chartModeMatch.addEventListener('click', () => {
+        chartMode = 'match';
+        chartModeMatch.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        chartModeDay.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        renderHistory();
+      });
+      chartModeDay.addEventListener('click', () => {
+        chartMode = 'day';
+        chartModeDay.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        chartModeMatch.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        renderHistory();
+      });
+
+      const tabBtnOpp = document.getElementById('tabBtnOpp');
+      const tabBtnDeck = document.getElementById('tabBtnDeck');
+      const tabPanelOpp = document.getElementById('tabPanelOpp');
+      const tabPanelDeck = document.getElementById('tabPanelDeck');
+
+      tabBtnOpp.addEventListener('click', () => {
+        tabBtnOpp.className = 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        tabBtnDeck.className = 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        tabPanelOpp.classList.remove('hidden');
+        tabPanelDeck.classList.add('hidden');
+      });
+
+      tabBtnDeck.addEventListener('click', () => {
+        tabBtnDeck.className = 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-indigo-600 text-white shadow';
+        tabBtnOpp.className = 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        tabPanelDeck.classList.remove('hidden');
+        tabPanelOpp.classList.add('hidden');
+      });
+
+      ['filterFormat', 'filterSeason', 'filterDeck', 'filterOppClass', 'filterTurn', 'filterResult'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderHistory);
+      });
+      document.getElementById('filterSearch').addEventListener('input', renderHistory);
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        document.getElementById('filterFormat').value = '';
+        document.getElementById('filterSeason').value = '';
+        document.getElementById('filterDeck').value = '';
+        document.getElementById('filterOppClass').value = '';
+        document.getElementById('filterTurn').value = '';
+        document.getElementById('filterResult').value = '';
+        document.getElementById('filterSearch').value = '';
+        renderHistory();
+      });
+
+      document.getElementById('modalCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modalConfirm').addEventListener('click', () => {
+        if (typeof modalCallback === 'function') modalCallback();
+        closeConfirmModal();
+      });
+
+      loadData();
+      renderAll();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
